@@ -1,0 +1,13 @@
+{
+  "version": "0.1.0-alpha.1",
+  "platforms": {
+    "aarch64-darwin": {
+      "url": "https://github.com/CoreStory-Frontier/release-dist/releases/download/2026.12.02/corestory-cli-0.1.0-alpha.1-aarch64-apple-darwin.tar.gz",
+      "sha256": "7cee84b6b993e820ac4d9c49c1613d0f59f40252278a75de358a130b3eb119e0"
+    },
+    "x86_64-linux": {
+      "url": "https://github.com/CoreStory-Frontier/release-dist/releases/download/2026.12.02/corestory-cli-0.1.0-alpha.1-x86_64-unknown-linux-musl.tar.gz",
+      "sha256": "44768f18f3fb42e56fc3df1d76043355f00ad8f1677ed4e83cbac5557a9b714a"
+    }
+  }
+}

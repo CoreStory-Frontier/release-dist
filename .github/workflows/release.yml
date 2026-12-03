@@ -38,9 +38,10 @@ jobs:
           private-key: ${{ steps.secrets.outputs.private_key }}
           repositories: plot
       - env:
+          DL_REPO: ${{ secrets.REPO }}
           GH_TOKEN: ${{ steps.app.outputs.token }}
         name: download
-        run: nix run .#download -- "$DL_TAG" dist
+        run: nix run .#download -- "$DL_REPO" "$DL_TAG" dist
       - name: latest-json
         run: |
           nix run .#latest-json -- \
