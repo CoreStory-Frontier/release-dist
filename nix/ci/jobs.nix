@@ -4,26 +4,13 @@
     env.DL_TAG = "\${{ inputs.download_tag }}";
     env.RELEASE_TAG = "\${{ inputs.release_tag }}";
     steps = [
-      { uses = "actions/checkout@v4"; }
+      { uses = "actions/checkout@v7"; }
       { uses = "DeterminateSystems/nix-installer-action@main"; }
       {
         id = "secrets";
-        name = "decrypt-github-app-secrets";
+        name = "github-output";
         env.SOPS_AGE_KEY = "\${{ secrets.SOPS_AGE_KEY }}";
-        run = ''
-          client_id=$(nix develop -c sops-decrypt app_client_id)
-          private_key=$(nix develop -c sops-decrypt app_private_key)
-          while IFS= read -r line; do
-            [ -n "$line" ] && echo "::add-mask::$line"
-          done <<<"$private_key"
-          delim=$(openssl rand -hex 16)
-          {
-            echo "client_id=$client_id"
-            echo "private_key<<$delim"
-            echo "$private_key"
-            echo "$delim"
-          } >>"$GITHUB_OUTPUT"
-        '';
+        run = "nix run .#github-output";
       }
       {
         id = "app";
@@ -33,13 +20,14 @@
           app-id = "\${{ steps.secrets.outputs.client_id }}";
           private-key = "\${{ steps.secrets.outputs.private_key }}";
           owner = "CoreStory-Frontier";
-          repositories = "plot";
+          repositories = "{{ secrets.REPO }}";
         };
       }
       {
         name = "download";
         env.GH_TOKEN = "\${{ steps.app.outputs.token }}";
-        run = ''nix run .#download -- "$DL_TAG" dist'';
+        env.DL_REPO = "\${{ secrets.REPO }}";
+        run = ''nix run .#download -- "$DL_REPO" "$DL_TAG" dist'';
       }
       {
         name = "latest-json";
