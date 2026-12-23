@@ -1,6 +1,6 @@
-{ pkgs, ... }:
+{ self', pkgs, ... }:
 let
-  cspkgs = pkgs.callPackage ./pkgs { };
+  inherit (self'.legacyPackages) cspkgs;
 in
 {
   devShells = {
@@ -10,6 +10,7 @@ in
         packages = [
           cspkgs.version-json
           nixd
+          nixfmt-rs
           nix-output-monitor
         ];
       };
