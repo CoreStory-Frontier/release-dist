@@ -10,25 +10,13 @@ jobs:
       RELEASE_TAG: ${{ inputs.release_tag }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: DeterminateSystems/nix-installer-action@main
       - env:
           SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
         id: secrets
-        name: decrypt-github-app-secrets
-        run: |
-          client_id=$(nix develop -c sops-decrypt app_client_id)
-          private_key=$(nix develop -c sops-decrypt app_private_key)
-          while IFS= read -r line; do
-            [ -n "$line" ] && echo "::add-mask::$line"
-          done <<<"$private_key"
-          delim=$(openssl rand -hex 16)
-          {
-            echo "client_id=$client_id"
-            echo "private_key<<$delim"
-            echo "$private_key"
-            echo "$delim"
-          } >>"$GITHUB_OUTPUT"
+        name: github-output
+        run: nix run .#github-output
       - id: app
         name: github-app-token
         uses: actions/create-github-app-token@v2
@@ -36,7 +24,7 @@ jobs:
           app-id: ${{ steps.secrets.outputs.client_id }}
           owner: CoreStory-Frontier
           private-key: ${{ steps.secrets.outputs.private_key }}
-          repositories: plot
+          repositories: ${{ secrets.REPO }}
       - env:
           DL_REPO: ${{ secrets.REPO }}
           GH_TOKEN: ${{ steps.app.outputs.token }}
