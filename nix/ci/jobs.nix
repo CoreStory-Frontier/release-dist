@@ -20,7 +20,7 @@
           app-id = "\${{ steps.secrets.outputs.client_id }}";
           private-key = "\${{ steps.secrets.outputs.private_key }}";
           owner = "CoreStory-Frontier";
-          repositories = "{{ secrets.REPO }}";
+          repositories = "\${{ secrets.REPO }}";
         };
       }
       {
