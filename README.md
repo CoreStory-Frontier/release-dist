@@ -18,15 +18,15 @@ notarized by Apple.
 
 ### Nix
 
-Alternatively, Nix users can get the CLI from this repository's flake outputs:
+Alternatively, Nix users can get the CLI from this repository's flake outputs.
 <details>
   <summary>As a package</summary>
 
   ```nix
   {
     inputs.corestory.url = "github:CoreStory-Frontier/release-dist";
-    outputs = { corestory }: {
-      packages.x86_64-linux.corestory = inputs.corestory.packages.x86_64-linux.default;
+    outputs = { corestory, ... }: {
+      packages.x86_64-linux.corestory = corestory.packages.x86_64-linux.default;
     };
   }
   ```
@@ -39,15 +39,21 @@ Alternatively, Nix users can get the CLI from this repository's flake outputs:
   {
     inputs = {
       corestory.url = "github:CoreStory-Frontier/release-dist";
-      corestory.nixpkgs.follows = "nixpkgs";
-      nixpkgs.url "nixpkgs/nixos-unstable";
+      corestory.inputs.nixpkgs.follows = "nixpkgs";
+      nixpkgs.url = "nixpkgs/nixos-unstable";
     };
-    outputs = { corestory, nixpkgs }: {
-      nixosConfigurations = nixpkgs.lib.nixosSystem {
+    outputs = { corestory, nixpkgs, ... }: {
+      nixosConfigurations.example = nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
         modules = [
-          ({ pkgs, ... }: {
-            nixpkgs.overlays = [ corestory.overlays.default ];
+          ({ lib, pkgs, ... }: {
+            nixpkgs = {
+              overlays = [ corestory.overlays.default ];
+
+              # corestory-cli is distributed with an unfree license:
+              config.allowUnfreePredicate = pkg:
+                builtins.elem (lib.getName pkg) [ "corestory-cli" ];
+            };
             environment.systemPackages = [
               pkgs.corestory-cli
             ];

@@ -16,23 +16,23 @@ jobs:
           SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
         id: secrets
         name: github-output
-        run: nix run .#github-output
+        run: nix run .#cspkgs.github-output
       - id: app
         name: github-app-token
         uses: actions/create-github-app-token@v2
         with:
           app-id: ${{ steps.secrets.outputs.client_id }}
-          owner: CoreStory-Frontier
+          owner: ${{ secrets.OWNER }}
           private-key: ${{ steps.secrets.outputs.private_key }}
           repositories: ${{ secrets.REPO }}
       - env:
-          DL_REPO: ${{ secrets.REPO }}
+          DL_REPO: ${{ secrets.OWNER }}/${{ secrets.REPO }}
           GH_TOKEN: ${{ steps.app.outputs.token }}
         name: download
-        run: nix run .#download -- "$DL_REPO" "$DL_TAG" dist
+        run: nix run .#cspkgs.download -- "$DL_REPO" "$DL_TAG" dist
       - name: latest-json
         run: |
-          nix run .#latest-json -- \
+          nix run .#cspkgs.latest-json -- \
             --tag "$RELEASE_TAG" \
             --base-url "https://github.com/${{ github.repository }}/releases/download" \
             --dist dist

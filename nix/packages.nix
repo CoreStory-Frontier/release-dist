@@ -8,7 +8,7 @@ let
     }:
     {
       overlayAttrs = {
-        corestory-cli = (final.callPackage ./pkgs { }).corestory-cli;
+        corestory-cli = final.callPackage ./pkgs/corestory-cli/package.nix { };
       };
 
       packages =

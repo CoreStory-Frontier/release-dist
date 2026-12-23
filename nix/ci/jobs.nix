@@ -10,7 +10,7 @@
         id = "secrets";
         name = "github-output";
         env.SOPS_AGE_KEY = "\${{ secrets.SOPS_AGE_KEY }}";
-        run = "nix run .#github-output";
+        run = "nix run .#cspkgs.github-output";
       }
       {
         id = "app";
@@ -19,20 +19,20 @@
         with_ = {
           app-id = "\${{ steps.secrets.outputs.client_id }}";
           private-key = "\${{ steps.secrets.outputs.private_key }}";
-          owner = "CoreStory-Frontier";
+          owner = "\${{ secrets.OWNER }}";
           repositories = "\${{ secrets.REPO }}";
         };
       }
       {
         name = "download";
         env.GH_TOKEN = "\${{ steps.app.outputs.token }}";
-        env.DL_REPO = "\${{ secrets.REPO }}";
-        run = ''nix run .#download -- "$DL_REPO" "$DL_TAG" dist'';
+        env.DL_REPO = "\${{ secrets.OWNER }}/\${{ secrets.REPO }}";
+        run = ''nix run .#cspkgs.download -- "$DL_REPO" "$DL_TAG" dist'';
       }
       {
         name = "latest-json";
         run = ''
-          nix run .#latest-json -- \
+          nix run .#cspkgs.latest-json -- \
             --tag "$RELEASE_TAG" \
             --base-url "https://github.com/''${{ github.repository }}/releases/download" \
             --dist dist

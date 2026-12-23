@@ -7,6 +7,7 @@
   ];
 
   perSystem.imports = [
+    ./pkgs
     ./shell.nix
   ];
 }
